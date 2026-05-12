@@ -1,6 +1,6 @@
 # AI B2B Marketing Portfolio
 ### Built for: FACTON Werkstudent (m/w/d) Marketing Application
-### By: [Your Name] · [your.email@example.com] · [LinkedIn URL]
+### By: Shraddha Kale · kaleshraddha365@gmail.com ·
 
 ---
 
