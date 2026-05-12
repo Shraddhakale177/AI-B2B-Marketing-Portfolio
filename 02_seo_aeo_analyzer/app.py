@@ -18,6 +18,69 @@ FACTON_DEFAULTS = {
     "persona": "CFO / Procurement Director",
 }
 
+DEMO_DATA = {
+    "seo_keywords": {
+        "primary": [
+            {"keyword": "enterprise product costing software", "intent": "commercial"},
+            {"keyword": "product cost management platform", "intent": "commercial"},
+            {"keyword": "manufacturing cost optimization tool", "intent": "commercial"},
+            {"keyword": "should costing software enterprise", "intent": "commercial"},
+            {"keyword": "design to cost software manufacturing", "intent": "commercial"},
+        ],
+        "long_tail": [
+            {"keyword": "how does enterprise product costing software work", "intent": "informational"},
+            {"keyword": "best product costing software for automotive suppliers", "intent": "informational"},
+            {"keyword": "enterprise product costing vs spreadsheet costing", "intent": "informational"},
+            {"keyword": "product costing software with ERP integration", "intent": "informational"},
+            {"keyword": "how to reduce product cost in manufacturing with software", "intent": "informational"},
+            {"keyword": "should costing vs actual costing manufacturing", "intent": "informational"},
+            {"keyword": "product cost management for tier 1 automotive", "intent": "informational"},
+            {"keyword": "enterprise costing platform for CFOs manufacturing", "intent": "informational"},
+            {"keyword": "product profitability software manufacturing industry", "intent": "informational"},
+            {"keyword": "cost engineering software for procurement teams", "intent": "informational"},
+        ],
+        "competitor_gap": [
+            {"keyword": "FACTON EPC alternative", "intent": "transactional"},
+            {"keyword": "enterprise product costing software pricing", "intent": "transactional"},
+            {"keyword": "product costing platform free trial", "intent": "transactional"},
+            {"keyword": "should costing tool for procurement RFQ", "intent": "transactional"},
+            {"keyword": "product cost management software demo", "intent": "transactional"},
+        ],
+    },
+    "aeo_questions": {
+        "what_is": [
+            "What is enterprise product costing software?",
+            "What is should costing in manufacturing?",
+            "What is the difference between product costing and cost accounting?",
+            "What is design-to-cost optimization?",
+            "What is AEO in B2B software marketing?",
+        ],
+        "how_to": [
+            "How to implement enterprise product costing software in a manufacturing company?",
+            "How to reduce product cost using should costing methodology?",
+            "How to integrate product costing with ERP systems?",
+            "How to use enterprise costing software to improve RFQ accuracy?",
+            "How to measure ROI of product cost management software?",
+        ],
+        "best": [
+            "Best enterprise product costing software for automotive manufacturers",
+            "Best should costing tools for procurement teams in 2026",
+            "Best design-to-cost platforms for tier 1 and tier 2 suppliers",
+            "Best product costing software with SAP integration",
+            "Best alternatives to spreadsheet-based product costing for CFOs",
+        ],
+    },
+    "content_brief": {
+        "h1": "Enterprise Product Costing Software: The Complete Guide for CFOs and Procurement Teams",
+        "h2_suggestions": [
+            "What is Enterprise Product Costing — and Why Spreadsheets Can't Scale",
+            "Key Features of a Modern Product Costing Platform (Should Costing, Design-to-Cost, ERP Integration)",
+            "ROI of Enterprise Product Costing Software: What the Numbers Show",
+        ],
+        "meta_description": "Enterprise product costing software helps manufacturing CFOs achieve full cost visibility — from first quote to production. See how leading OEMs save up to 30% on costing time.",
+    },
+}
+
 
 def render_keywords(keywords: list[dict]) -> None:
     for item in keywords:
@@ -169,11 +232,17 @@ def main():
 
         st.divider()
         analyze = st.button("🔍 Analyze Keywords", type="primary", use_container_width=True)
+        demo = st.button("🎭 Load Demo Output", use_container_width=True, help="Show a pre-generated FACTON example — no API key needed")
 
     with col_output:
         st.subheader("Analysis Results")
 
-        if not analyze:
+        if demo:
+            st.session_state["show_demo"] = True
+        if analyze:
+            st.session_state.pop("show_demo", None)
+
+        if not analyze and not st.session_state.get("show_demo"):
             st.markdown(
                 """
                 **What you get:**
@@ -185,6 +254,12 @@ def main():
                 Answer Engine Optimization targets how AI-powered search tools (Perplexity, ChatGPT Search) surface answers — different from traditional SEO. This tool covers both.
                 """
             )
+            return
+
+        if st.session_state.get("show_demo"):
+            st.info("🎭 Demo Mode — showing pre-generated FACTON example. Click **Analyze Keywords** with an API key to analyze any topic.", icon="ℹ️")
+            st.tabs(["🇬🇧 English"])
+            render_results(DEMO_DATA, FACTON_DEFAULTS["topic"], "English")
             return
 
         missing = [f for f in [topic, industry, persona] if not f.strip()]
