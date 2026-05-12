@@ -42,6 +42,7 @@ def render_content_section(key: str, text: str, lang: str) -> None:
             height=180,
             key=f"{lang}_{key}",
             label_visibility="collapsed",
+            disabled=True,
         )
 
 
@@ -153,6 +154,9 @@ def main():
                             text = content.get(key, "")
                             if text:
                                 render_content_section(key, text, lang)
+                        missing = [CONTENT_LABELS[k] for k in CONTENT_LABELS if not content.get(k)]
+                        if missing:
+                            st.warning(f"Some sections could not be parsed: {', '.join(missing)}. Try generating again.")
 
                         st.download_button(
                             label=f"⬇️ Download all {lang} content (.md)",
@@ -167,7 +171,8 @@ def main():
                         st.error("Rate limit hit. Wait a moment and try again.")
                     except Exception as e:
                         st.error(f"Generation failed: {e}")
-                        st.button("🔄 Retry", key=f"retry_{lang}")
+                        if st.button("🔄 Retry", key=f"retry_{lang}"):
+                            st.rerun()
 
 
 if __name__ == "__main__":
