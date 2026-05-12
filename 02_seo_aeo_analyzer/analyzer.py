@@ -60,12 +60,16 @@ def parse_analysis(response_text: str) -> dict:
     except json.JSONDecodeError:
         pass
 
-    json_match = re.search(r"\{.*\}", response_text, re.DOTALL)
-    if json_match:
-        try:
-            return json.loads(json_match.group())
-        except json.JSONDecodeError:
-            pass
+    # Find the first valid JSON object in the response
+    decoder = json.JSONDecoder()
+    text = response_text.strip()
+    for i, char in enumerate(text):
+        if char == "{":
+            try:
+                result, _ = decoder.raw_decode(text, i)
+                return result
+            except json.JSONDecodeError:
+                continue
 
     return {
         "error": "Could not parse structured response. Raw output shown below.",
@@ -74,10 +78,12 @@ def parse_analysis(response_text: str) -> dict:
 
 
 def run_analysis(topic: str, industry: str, persona: str, language: str, api_key: str) -> dict:
+    if not api_key or not api_key.strip():
+        return {"error": "API key is required. Add ANTHROPIC_API_KEY to your .env file."}
     client = anthropic.Anthropic(api_key=api_key)
     message = client.messages.create(
         model="claude-sonnet-4-6",
-        max_tokens=2048,
+        max_tokens=4096,
         messages=[
             {"role": "user", "content": build_analyzer_prompt(topic, industry, persona, language)}
         ],
